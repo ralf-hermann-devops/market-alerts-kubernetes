@@ -1,0 +1,104 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-error-page
+  namespace: trading-alerts
+data:
+  Caddyfile: |
+    :80 {
+      handle {
+        header Content-Type application/json
+        root /srv
+        file_server {
+          try_files /error.json
+        }
+        respond 426
+      }
+    }
+  error.json: |
+    {
+      "error": "Upgrade Required",
+      "message": "All requests must use HTTPS for security. Please resend your request using HTTPS.",
+      "status_code": 426
+    }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-error
+  namespace: trading-alerts
+  labels:
+    app: api-error
+spec:
+  type: ClusterIP
+  selector:
+    app: api-error
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-error
+  namespace: trading-alerts
+  labels:
+    app: api-error
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-error
+  template:
+    metadata:
+      labels:
+        app: api-error
+    spec:
+      serviceAccountName: api
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: error-page
+          configMap:
+            name: api-error-page
+        - name: caddy-tmp
+          emptyDir:
+            sizeLimit: 32Mi
+      containers:
+        - name: error-responder
+          image: caddy:2-alpine
+          command:
+            - caddy
+            - run
+            - --config
+            - /srv/Caddyfile
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            - name: error-page
+              mountPath: /srv
+              readOnly: true
+            - name: caddy-tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+

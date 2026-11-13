@@ -24,11 +24,10 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: api-http-redirect
+  name: api-http-error
   namespace: trading-alerts
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web
-    traefik.ingress.kubernetes.io/router.middlewares: trading-alerts-api-https-redirect@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
@@ -39,6 +38,7 @@ spec:
             pathType: Exact
             backend:
               service:
-                name: api
+                name: api-error
                 port:
                   name: http
+

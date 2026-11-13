@@ -23,6 +23,8 @@ TradingView sends alerts to the API, which validates each alert's shared secret 
 
 The same services can run locally with Docker Compose or be deployed to Kubernetes. In Kubernetes, ingress routes webhook requests to the API, network policies constrain service access to Redis and PostgreSQL, KEDA scales the worker based on Redis stream lag and CPU utilization, and the bootstrap installs kube-prometheus-stack for monitoring.
 
+The project intentionally supports two Kubernetes operating models to showcase different levels of operational maturity. The on-premises path is the more self-managed approach: the operator provisions the cluster and runs the bootstrap scripts to install prerequisites, handle secrets, and deploy the application. The AWS path is the more automated, managed-cloud approach: Terraform provisions AWS infrastructure, and the planned Argo CD setup will reconcile Kubernetes add-ons and application resources from Git. The AWS path builds on the on-premises experience; it does not replace or deprecate it.
+
 ![Application architecture overview showing the local Docker Compose and Kubernetes deployments; external observability components are omitted](docs/images/architecture_overview.png)
 
 
@@ -80,7 +82,7 @@ The API is available at `http://localhost:8000`. In Kubernetes, the fetcher imag
 
 ### Kubernetes in minikube or kind
 
-The application is containerized and can also be deployed to a Kubernetes cluster. Kubernetes manifests are organized with Kustomize under `k8s/manifests/`, allowing shared configuration to be separated from environment-specific settings. A local cluster such as kind or Minikube can be used for testing, with cloud-specific configuration added when deploying to a platform such as Amazon EKS.
+The application is containerized and can also be deployed to a Kubernetes cluster. Kubernetes manifests are organized with Kustomize under `k8s/manifests/`, allowing shared configuration to be separated from environment-specific settings. A local cluster such as kind or Minikube can be used to explore the self-managed operating model; the AWS path adds managed EKS infrastructure and is intended to use Argo CD for GitOps-based deployment.
 
 Before applying the Kubernetes manifests, build and load the application images with the helper for your cluster type. Each helper lists existing clusters and lets you select one or more, or create a new cluster by supplying a name. The scripts use Docker Compose to build the image names expected by the deployments:
 

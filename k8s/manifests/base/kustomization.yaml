@@ -12,5 +12,6 @@ resources:
   - apps/redis
   - apps/worker
 
+  - networking
   - monitoring
   - security/network-policies.yaml
