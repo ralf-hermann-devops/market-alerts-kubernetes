@@ -4,6 +4,10 @@ This project is a small, containerized backend for collecting and processing tra
 
 The services are packaged with Docker, and the project supports both local Kubernetes deployments with Minikube or kind and cloud deployments on AWS. The Terraform for AWS deployments is managed separately in the [`market-alerts-infrastructure`](https://github.com/ralf-hermann-devops/market-alerts-infrastructure) repository.
 
+## Goal
+
+This project has two goals. The first is a working service: a containerized backend that receives TradingView alerts, queues them, and stores them alongside collected market data. The second is to use that service as a realistic vehicle for showcasing how modern software is built, deployed and operated. That means going beyond "it runs" to cover scalability, security, observability, testing and automation, and doing so across both a self-managed on-premises setup and a managed cloud setup. Along the way, I want the reasoning behind each decision to be documented, so the repository shows not only what was built but why.
+
 ## Table of contents
 
 - [General architecture](#general-architecture)
